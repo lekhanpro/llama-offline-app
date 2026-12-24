@@ -1,10 +1,12 @@
-import { StyleSheet, Text, View, TouchableOpacity, ScrollView } from 'react-native';
+import { StyleSheet, Text, View, ScrollView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import Button from '../components/Button';
 
-export default function SetupScreen() {
+export default function SetupScreen({ onNext }) {
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.title}>Quick Setup</Text>
+        <Text style={styles.title} accessibilityRole="header">Quick Setup</Text>
         <Text style={styles.subtitle}>Follow these steps to get started</Text>
 
         <StepCard 
@@ -32,11 +34,10 @@ export default function SetupScreen() {
           </Text>
         </View>
 
-        <Text style={styles.hint}>
-          Use 🔧 dev menu to navigate
-        </Text>
+        <Button title="Continue to Model Selection" onPress={() => onNext('models')} />
+        <Button title="Back" onPress={() => onNext('welcome')} secondary />
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -61,13 +62,15 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: 20,
+    width: '100%',
+    maxWidth: 640,
+    alignSelf: 'center',
   },
   title: {
     fontSize: 28,
     fontWeight: 'bold',
     color: '#fff',
     marginBottom: 8,
-    marginTop: 40,
   },
   subtitle: {
     fontSize: 16,
@@ -129,11 +132,5 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#ffcc00',
     lineHeight: 20,
-  },
-  hint: {
-    fontSize: 12,
-    color: '#666',
-    textAlign: 'center',
-    marginTop: 20,
   },
 });

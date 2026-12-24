@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
   },
   info: {
     fontSize: 14,
-    color: '#666',
+    color: '#888',
     textAlign: 'center',
     lineHeight: 20,
   },

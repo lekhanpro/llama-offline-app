@@ -1,38 +1,51 @@
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { useEffect, useState } from 'react';
+import { BackHandler, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 import WelcomeScreen from './screens/WelcomeScreen';
 import SetupScreen from './screens/SetupScreen';
 import ModelSelectScreen from './screens/ModelSelectScreen';
-
-// Import all screens
 import SimpleTest from './screens/SimpleTest';
 
-// DEV MODE: Set to false for production
-const DEV_MODE = true;
+// `back` is where the Android back button goes. Without it, back leaves the app.
+const SCREENS = [
+  { id: 'welcome', name: 'Welcome', component: WelcomeScreen },
+  { id: 'setup', name: 'Setup Guide', component: SetupScreen, back: 'welcome' },
+  { id: 'models', name: 'Model Select', component: ModelSelectScreen, back: 'setup' },
+  { id: 'simple', name: 'Simple Test', component: SimpleTest, back: 'welcome' },
+];
 
 export default function App() {
-
-  const [currentScreen, setCurrentScreen] = useState('simple');
+  const [currentScreen, setCurrentScreen] = useState('welcome');
+  const [selectedModel, setSelectedModel] = useState(null);
   const [showDevMenu, setShowDevMenu] = useState(false);
 
-const screens = [
-  { id: 'simple', name: 'Simple Test', component: SimpleTest },
-  { id: 'welcome', name: 'Welcome', component: WelcomeScreen },
-  { id: 'setup', name: 'Setup Guide', component: SetupScreen },
-  { id: 'models', name: 'Model Select', component: ModelSelectScreen },
-];
-  const CurrentScreen = screens.find(s => s.id === currentScreen)?.component || SimpleTest;
+  const { component: CurrentScreen, back } = SCREENS.find((s) => s.id === currentScreen);
+
+  useEffect(() => {
+    if (!back) return undefined;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      setCurrentScreen(back);
+      return true;
+    });
+    return () => subscription.remove();
+  }, [back]);
 
   return (
-    <>
-      <CurrentScreen onNext={(nextScreen) => setCurrentScreen(nextScreen)} />
-      
-      {DEV_MODE && (
+    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+      <CurrentScreen
+        onNext={setCurrentScreen}
+        selectedModel={selectedModel}
+        onSelectModel={setSelectedModel}
+      />
+
+      {__DEV__ && (
         <>
           <TouchableOpacity 
             style={styles.devButton}
             onPress={() => setShowDevMenu(!showDevMenu)}
+            accessibilityRole="button"
+            accessibilityLabel="Dev menu"
           >
             <Text style={styles.devButtonText}>🔧</Text>
           </TouchableOpacity>
@@ -40,7 +53,7 @@ const screens = [
           {showDevMenu && (
             <View style={styles.devMenu}>
               <Text style={styles.devTitle}>Dev Menu</Text>
-              {screens.map(screen => (
+              {SCREENS.map(screen => (
                 <TouchableOpacity
                   key={screen.id}
                   style={[
@@ -61,7 +74,7 @@ const screens = [
       )}
 
       <StatusBar style="light" />
-    </>
+    </SafeAreaProvider>
   );
 }
 
